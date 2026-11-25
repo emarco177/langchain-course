@@ -64,4 +64,4 @@ if plan_updates == 0:
     print("(The agent answered without calling the planning tool this time.)")
 
 print("\n=== Final briefing ===")
-print(result["messages"][-1].content)
+print(result["messages"][-1].text)

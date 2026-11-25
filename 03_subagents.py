@@ -92,4 +92,4 @@ result = agent.invoke(
 )
 
 print("\n=== Coordinator's assembled summary ===")
-print(result["messages"][-1].content)
+print(result["messages"][-1].text)

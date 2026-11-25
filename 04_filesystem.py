@@ -35,7 +35,7 @@ TASK = (
 result = agent.invoke({"messages": [{"role": "user", "content": TASK}]})
 
 print("=== Final answer (contents of /summary.md) ===")
-print(result["messages"][-1].content)
+print(result["messages"][-1].text)
 
 # --- Reveal the virtual filesystem -----------------------------------------
 # These files lived in agent state, never on your disk, and never fully in the
