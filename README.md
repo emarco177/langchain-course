@@ -59,7 +59,9 @@ ollama pull tev1       # open-source Jev for 01
 uv run python 01_hello_jev.py
 ```
 
-Verified against `langchain-typesafe 0.0.1a3`. The middleware is experimental, so the API may change.
+Verified against `langchain 1.5.2` and `langchain-typesafe 0.1.0`. `ModelRouterMiddleware` and `AutoModeMiddleware`
+ship with LangChain (`langchain.agents.middleware`) and take any decision model as `classifier=`; here it is
+`TypeSafeClassifier()`. Both are in beta, so the API may change.
 
 ## Running Jev locally
 
@@ -69,7 +71,7 @@ Ollama (0.35+) serves the same Jev API at `/v1/systemone`, so the swap is `base_
 TypeSafeClassifier(base_url="http://localhost:11434", model="tev1", api_key="ollama")
 ```
 
-`api_key` can be any non-empty string. 04 and 05 stay on managed Jev: the middleware builds its own classifier.
+`api_key` can be any non-empty string. 04 and 05 use managed Jev (`classifier=TypeSafeClassifier()`).
 
 ## Coming: OpenAI Decisions API
 

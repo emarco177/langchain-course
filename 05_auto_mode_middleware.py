@@ -6,8 +6,9 @@ Needs TYPESAFE_API_KEY and OPENAI_API_KEY.
 
 from dotenv import load_dotenv
 from langchain.agents import create_agent
+from langchain.agents.middleware import AutoModeMiddleware
 from langchain.tools import tool
-from langchain_typesafe.experimental.middleware import AutoModeMiddleware
+from langchain_typesafe import TypeSafeClassifier
 
 load_dotenv()
 
@@ -38,7 +39,7 @@ def delete_note(title: str) -> str:
 
 
 # Only listed tools are gated. The default policy asks: did the user request this?
-auto_mode = AutoModeMiddleware(tools=[delete_note])
+auto_mode = AutoModeMiddleware(tools=[delete_note], classifier=TypeSafeClassifier())
 
 agent = create_agent(
     "openai:gpt-6.2-sol",

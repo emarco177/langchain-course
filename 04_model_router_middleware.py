@@ -5,10 +5,8 @@ Needs TYPESAFE_API_KEY and OPENAI_API_KEY.
 
 from dotenv import load_dotenv
 from langchain.agents import create_agent
-from langchain_typesafe.experimental.middleware import (
-    ModelChoice,
-    ModelRouterMiddleware,
-)
+from langchain.agents.middleware import ModelChoice, ModelRouterMiddleware
+from langchain_typesafe import TypeSafeClassifier
 
 load_dotenv()
 
@@ -24,6 +22,7 @@ router = ModelRouterMiddleware(
         ),
     },
     instructions="Choose the least costly model that can complete the task well.",
+    classifier=TypeSafeClassifier(),
 )
 
 # Placeholder model; the router picks the real one.
