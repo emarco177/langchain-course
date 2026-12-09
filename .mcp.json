@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "mydocs": { "command": "uv", "args": ["run", "02_server.py"] },
+    "docs": { "type": "http", "url": "https://docs.langchain.com/mcp" },
+    "ref": { "type": "http", "url": "https://reference.langchain.com/mcp" }
+  }
+}
