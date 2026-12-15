@@ -11,4 +11,4 @@ LOOKUP_TOOLS = {
 }
 
 if __name__ == "__main__":
-    asyncio.run(ask_docs(HOSTED_SERVER, allowed_names=LOOKUP_TOOLS))
+    asyncio.run(main=ask_docs(server_address=HOSTED_SERVER, allowed_names=LOOKUP_TOOLS))

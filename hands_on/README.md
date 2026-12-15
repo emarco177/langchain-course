@@ -2,7 +2,7 @@
 
 Open this folder in a terminal. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run `uv sync --locked`. The project selects Python 3.12. The first documentation lookup needs internet access. The model and hosted examples also need internet access. Model calls may incur charges.
 
-The complete solution is here. To code along from scratch, use a **working copy**. For lesson 02, remove the FastMCP import and everything below `docs = load_docs()` in that copy of `docs.py`. Keep the loader. In lesson 03 add the import back and register both tools at the bottom of that same file. The download includes an optional starting copy for lesson 02.
+The complete solution is here. To code along from scratch, use a **working copy**. For lesson 02, remove the FastMCP import and everything below `docs = load_docs()` in that copy of `docs.py`. Keep the loader. In lesson 03 add the import back and register both tools at the bottom of that same file. The branch includes a starting copy in `lesson02_starter`.
 
 ## 01 · Ask the question before adding MCP
 
@@ -21,10 +21,10 @@ Write `search_docs(query)` and `read_doc(url)`. Open `uv run python` in the proj
 ```python
 from docs import search_docs, read_doc
 
-for url in search_docs("python/langchain/mcp"):
+for url in search_docs(query="python/langchain/mcp"):
     print(url)
 
-guide = read_doc("https://docs.langchain.com/oss/python/langchain/mcp/index")
+guide = read_doc(url="https://docs.langchain.com/oss/python/langchain/mcp/index")
 for line in guide.splitlines():
     if "import MCPAdapter" in line:
         print(line)
@@ -35,7 +35,18 @@ Search matches a substring of an address, ignoring case. A blank query matches e
 
 ## 03 · Make the same file an MCP server
 
-Add `from fastmcp import FastMCP` and register `search_docs` and `read_doc` with `server.tool`. Leave the loader private. Check the input fields with `uv run fastmcp list docs.py --input-schema`. Start `uv run docs.py`. It waits for a client on standard input and output. Stop with Ctrl+C.
+Put `from fastmcp import FastMCP` with the other imports in `docs.py`. Add these lines below the two functions.
+
+```python
+server = FastMCP(name="mydocs")
+server.tool(name_or_fn=search_docs)
+server.tool(name_or_fn=read_doc)
+
+if __name__ == "__main__":
+    server.run(transport="stdio", show_banner=False)
+```
+
+Pass the functions themselves so the server can call them later. Leave the loader private. Check the input fields with `uv run fastmcp list docs.py --input-schema`. Start `uv run docs.py`. You may see an INFO line before the server waits for a client on standard input and output. Stop with Ctrl+C.
 
 ## 04 · Invoke both tools in Inspector
 

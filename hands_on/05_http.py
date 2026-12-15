@@ -7,4 +7,4 @@ from agent import ask_docs
 LOCAL_SERVER = "http://127.0.0.1:8000/mcp"
 
 if __name__ == "__main__":
-    asyncio.run(ask_docs(LOCAL_SERVER))
+    asyncio.run(main=ask_docs(server_address=LOCAL_SERVER))

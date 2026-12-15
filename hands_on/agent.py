@@ -13,7 +13,7 @@ QUESTION = (
 
 async def ask_docs(server_address, *, allowed_names=None):
     load_dotenv()
-    async with MCPAdapter(server_address) as adapter:
+    async with MCPAdapter(target=server_address) as adapter:
         tools = await adapter.list_tools()
         for tool in tools:
             print("Available:", tool.name)
@@ -23,14 +23,14 @@ async def ask_docs(server_address, *, allowed_names=None):
         if not tools:
             raise RuntimeError("Check the available tool names.")
 
-        model = init_chat_model("openai:gpt-6.3-astra", reasoning_effort="high")
+        model = init_chat_model(model="openai:gpt-6.3-astra", reasoning_effort="high")
         agent = create_agent(
-            model,
+            model=model,
             tools=tools,
             system_prompt="Check the official documentation before answering.",
         )
         result = await agent.ainvoke(
-            {"messages": [{"role": "user", "content": QUESTION}]}
+            input={"messages": [{"role": "user", "content": QUESTION}]}
         )
 
     for message in result["messages"]:

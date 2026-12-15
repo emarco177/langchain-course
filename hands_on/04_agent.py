@@ -5,7 +5,7 @@ from pathlib import Path
 
 from agent import ask_docs
 
-SERVER_FILE = Path(__file__).with_name("docs.py")
+SERVER_FILE = Path(__file__).with_name(name="docs.py")
 
 if __name__ == "__main__":
-    asyncio.run(ask_docs(SERVER_FILE))
+    asyncio.run(main=ask_docs(server_address=SERVER_FILE))
