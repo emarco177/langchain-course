@@ -1,0 +1,90 @@
+# Hands-on MCP with LangChain
+
+Open this folder in a terminal. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run `uv sync --locked`. The project selects Python 3.12. The first documentation lookup needs internet access. The model and hosted examples also need internet access. Model calls may incur charges.
+
+The complete solution is here. To code along from scratch, use a **working copy**. For lesson 02, remove the FastMCP import and everything below `docs = load_docs()` in that copy of `docs.py`. Keep the loader. In lesson 03 add the import back and register both tools at the bottom of that same file. The download includes an optional starting copy for lesson 02.
+
+## 01 · Ask the question before adding MCP
+
+Install [Deep Agents Code](https://docs.langchain.com/oss/deepagents/code/overview) separately. We used `uv tool install --python 3.14 deepagents-code`. Open an empty folder, start `dcode`, choose a model you can access and configure the provider privately. Leave the normal tools available. Reuse this question throughout the section.
+
+> Which import lets create_agent use MCP tools with LangChain's built-in Python integration? Link the guide.
+
+Find a tool call that opened a page. Compare its URL with the citation in the answer. An agent may answer correctly from memory, consult a different source or ask for permission. Look at your own run.
+
+## 02 · Find a page, then read it
+
+The supplied loader in `docs.py` downloads [LangChain’s Markdown export](https://docs.langchain.com/llms-full.txt). It builds a dictionary keyed by the source URL of each page. The first run saves `llms-full.txt` beside the script. To refresh, stop the server, remove that local cache file, and rerun. The export can change or omit pages.
+
+Write `search_docs(query)` and `read_doc(url)`. Open `uv run python` in the project folder. Run the following lines in the interpreter. Leave a blank line after each loop.
+
+```python
+from docs import search_docs, read_doc
+
+for url in search_docs("python/langchain/mcp"):
+    print(url)
+
+guide = read_doc("https://docs.langchain.com/oss/python/langchain/mcp/index")
+for line in guide.splitlines():
+    if "import MCPAdapter" in line:
+        print(line)
+
+```
+
+Search matches a substring of an address, ignoring case. A blank query matches every address, so choose a specific path. Read takes an exact returned address and returns cached Markdown. It never fetches a URL from the caller. If the example changes, choose a URL from your results and inspect the page. Exit Python before continuing.
+
+## 03 · Make the same file an MCP server
+
+Add `from fastmcp import FastMCP` and register `search_docs` and `read_doc` with `server.tool`. Leave the loader private. Check the input fields with `uv run fastmcp list docs.py --input-schema`. Start `uv run docs.py`. It waits for a client on standard input and output. Stop with Ctrl+C.
+
+## 04 · Invoke both tools in Inspector
+
+Install Node.js and npm. Run `uv run fastmcp dev inspector docs.py`. Open the local Inspector link privately. Connect and select Protocol → Tools. Inspect `tools/list`. Run `search_docs` with `python/langchain/mcp`. Copy the address ending in `/index` without quotes. Run `read_doc` with that URL. Find each `tools/call` in the activity. Stop Inspector after testing.
+
+## 05 · Connect Deep Agents Code
+
+Review `.mcp.json.example`. In a fresh project copy with no existing configuration, copy it to `.mcp.json`. From that same directory, launch `dcode`. Check the startup command before trusting the project. It should run `uv run docs.py`. Look for two tools and ask the original question. The recording used GPT-6.3 Astra with high reasoning. Your model may choose other tools or pages.
+
+## 06 · Make the choice in Python
+
+Run `uv run 03_client.py`. When the program pauses, paste an exact address from the printed list. No model key is needed. To repeat the recording in a shell with tee and grep, run
+
+```sh
+uv run python -u 03_client.py | tee page.txt
+grep 'from langchain.mcp import' page.txt
+```
+
+The second command runs after you choose a page and the client exits. Inspect the saved Markdown if the import changes.
+
+## 07 · Let the model choose
+
+Copy `.env.example` to `.env` if needed and set `OPENAI_API_KEY` privately. The model in `agent.py` is `openai:gpt-6.3-astra`. Use a model you have access to and adjust the reasoning option if necessary. Run `uv run 04_agent.py`. Compare the names under Available with those under Returned. Check the cited guide. The adapter displayed a beta warning in our recording.
+
+Optional tracing requires `LANGSMITH_API_KEY` and `LANGSMITH_TRACING=true`. Traces may include prompts, tool arguments and results. Use public examples.
+
+## 08 · Run one HTTP service
+
+In terminal one, run `uv run fastmcp run docs.py --transport http --port 8000`. In terminal two, run `uv run 05_http.py`. The client receives `http://127.0.0.1:8000/mcp` in place of a file path. Leave terminal one running through lesson 09.
+
+## 09 · Reuse the address in Claude Code
+
+Use [Claude Code](https://code.claude.com/docs/en/mcp) in a clean folder without an existing mydocs connection. Authenticate before recording or sharing your screen.
+
+```sh
+claude mcp add --scope local --transport http mydocs http://127.0.0.1:8000/mcp
+claude mcp get mydocs
+claude
+```
+
+Ask the original question and inspect the tool activity. The recording used `claude -p` to ask once and allowed the two reviewed course tools. The file `calls.txt` shown on screen is an extract of the actual session for review. Claude does not create it automatically. You can inspect the calls in the interactive session instead.
+
+Exit Claude Code. Remove only the connection you created with `claude mcp remove mydocs --scope local`. Stop terminal one with Ctrl+C.
+
+## 10 · Plan a shared endpoint
+
+A teammate’s loopback address points to their own machine. Identify what runs with the server, how each instance gets the documentation, and how clients authenticate. Review [FastMCP HTTP deployment](https://gofastmcp.com/docs/deployment/http) and [Cloud Run services](https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run). The example domain in this lesson is a placeholder. No cloud deployment is required.
+
+## 11 · Use LangChain’s hosted service
+
+Run `uv run 06_managed.py`. Inspect the tool catalog from `https://docs.langchain.com/mcp`. The agent receives only the selected lookup tools. A listed feedback tool is excluded. If names have changed, review the current inputs and descriptions before adjusting the selection. Compare the source used in your answer with the [Python guide](https://docs.langchain.com/oss/python/langchain/mcp/tools#use-mcp-tools-in-an-agent).
+
