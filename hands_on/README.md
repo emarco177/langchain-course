@@ -73,13 +73,13 @@ The second command runs after you choose a page and the client exits. Inspect th
 
 ## 07 · Let the model choose
 
-Copy `.env.example` to `.env` if needed and set `OPENAI_API_KEY` privately. The model in `agent.py` is `openai:gpt-6.3-astra`. Use a model you have access to and adjust the reasoning option if necessary. Run `uv run 04_agent.py`. Compare the names under Available with those under Returned. Check the cited guide. The adapter displayed a beta warning in our recording.
+Copy `.env.example` to `.env` if needed and set `OPENAI_API_KEY` privately. The complete agent lives in [04_agent.py](04_agent.py), following [03_client.py](03_client.py). The model is `openai:gpt-6.3-astra`. Use a model you have access to and adjust the reasoning option if necessary. Run `uv run 04_agent.py`. Compare **Available** (the tools discovered), **Requested** (the model’s choices and arguments), and **Returned** (the results and their status). Check the cited guide. The adapter displayed a beta warning in our recording.
 
 Optional tracing requires `LANGSMITH_API_KEY` and `LANGSMITH_TRACING=true`. Traces may include prompts, tool arguments and results. Use public examples.
 
 ## 08 · Run one HTTP service
 
-In terminal one, run `uv run fastmcp run docs.py --transport http --port 8000`. In terminal two, run `uv run 05_http.py`. The client receives `http://127.0.0.1:8000/mcp` in place of a file path. Leave terminal one running through lesson 09.
+In terminal one, run `uv run fastmcp run docs.py --transport http --port 8000`. In terminal two, run `uv run 05_http.py`. The HTTP and hosted examples reuse `ask_docs` from `04_agent.py`. Here the client receives `http://127.0.0.1:8000/mcp` in place of a file path. Leave terminal one running through lesson 09.
 
 ## 09 · Reuse the address in Claude Code
 

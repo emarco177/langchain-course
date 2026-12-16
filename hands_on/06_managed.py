@@ -1,8 +1,10 @@
 """Connect to LangChain's hosted documentation service."""
 
 import asyncio
+from importlib import import_module
 
-from agent import ask_docs
+# A numbered module cannot appear in a regular Python import statement.
+ask_docs = import_module(name="04_agent").ask_docs
 
 HOSTED_SERVER = "https://docs.langchain.com/mcp"
 LOOKUP_TOOLS = {
