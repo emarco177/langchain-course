@@ -9,13 +9,9 @@ from langchain.chat_models import init_chat_model
 from langchain.mcp import MCPAdapter
 
 SERVER_FILE = Path(__file__).with_name(name="docs.py")
-QUESTION = (
-    "Which import lets create_agent use MCP tools with LangChain's "
-    "built-in Python integration? Link the guide."
-)
 
 
-async def ask_docs(server_address, *, allowed_names=None):
+async def ask_docs(server_address):
     load_dotenv()
     async with MCPAdapter(target=server_address) as adapter:
         print("MCP client:", type(adapter.client).__name__)
@@ -24,19 +20,30 @@ async def ask_docs(server_address, *, allowed_names=None):
             print("Available:", tool.name, "-", tool.description)
             print("LangChain tool:", type(tool).__name__, "Inputs:", tool.args)
 
-        if allowed_names is not None:
-            tools = [tool for tool in tools if tool.name in allowed_names]
         if not tools:
             raise RuntimeError("Check the available tool names.")
 
-        model = init_chat_model(model="openai:gpt-6.3-astra", reasoning_effort="high")
+        model = init_chat_model(
+            model="openai:gpt-6.3-astra",
+            reasoning_effort="medium",
+        )
         agent = create_agent(
             model=model,
             tools=tools,
             system_prompt="Check the official documentation before answering.",
         )
         result = await agent.ainvoke(
-            input={"messages": [{"role": "user", "content": QUESTION}]}
+            input={
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": (
+                            "Which import lets create_agent use MCP tools with "
+                            "LangChain's built-in Python integration? Link the guide."
+                        ),
+                    }
+                ]
+            }
         )
 
     for message in result["messages"]:

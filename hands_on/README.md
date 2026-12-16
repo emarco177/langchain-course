@@ -73,7 +73,7 @@ The second command runs after you choose a page and the client exits. Inspect th
 
 ## 07 · Let the model choose
 
-Copy `.env.example` to `.env` if needed and set `OPENAI_API_KEY` privately. The complete agent lives in [04_agent.py](04_agent.py), following [03_client.py](03_client.py). The model is `openai:gpt-6.3-astra`. Use a model you have access to and adjust the reasoning option if necessary. Run `uv run 04_agent.py`. Compare **Available** (the tools discovered), **Requested** (the model’s choices and arguments), and **Returned** (the results and their status). Check the cited guide. The adapter displayed a beta warning in our recording.
+Copy `.env.example` to `.env` if needed and set `OPENAI_API_KEY` privately. The complete agent lives in [04_agent.py](04_agent.py), following [03_client.py](03_client.py). The example uses `openai:gpt-6.3-astra` with `reasoning_effort="medium"`. The agent receives every tool returned by `adapter.list_tools()`. Use a model you have access to and adjust the reasoning option if necessary. Run `uv run 04_agent.py`. Compare **Available** (the tools discovered), **Requested** (the model’s choices and arguments), and **Returned** (the results and their status). Check the cited guide. The adapter displayed a beta warning in our recording.
 
 Optional tracing requires `LANGSMITH_API_KEY` and `LANGSMITH_TRACING=true`. Traces may include prompts, tool arguments and results. Use public examples.
 
@@ -101,5 +101,5 @@ A teammate’s loopback address points to their own machine. Identify what runs 
 
 ## 11 · Use LangChain’s hosted service
 
-Run `uv run 06_managed.py`. Inspect the tool catalog from `https://docs.langchain.com/mcp`. The agent receives only the selected lookup tools. A listed feedback tool is excluded. If names have changed, review the current inputs and descriptions before adjusting the selection. Compare the source used in your answer with the [Python guide](https://docs.langchain.com/oss/python/langchain/mcp/tools#use-mcp-tools-in-an-agent).
+Inspect the tools at `https://docs.langchain.com/mcp` in MCP Inspector before running `uv run 06_managed.py`. The agent can call every tool the server exposes, including any tools that submit feedback. Compare the source used in your answer with the [Python guide](https://docs.langchain.com/oss/python/langchain/mcp/tools#use-mcp-tools-in-an-agent).
 
