@@ -50,4 +50,4 @@ server.tool(name_or_fn=search_docs)
 server.tool(name_or_fn=read_doc)
 
 if __name__ == "__main__":
-    server.run(transport="stdio", show_banner=False)
+    server.run(transport="stdio")

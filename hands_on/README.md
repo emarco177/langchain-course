@@ -43,14 +43,18 @@ server.tool(name_or_fn=search_docs)
 server.tool(name_or_fn=read_doc)
 
 if __name__ == "__main__":
-    server.run(transport="stdio", show_banner=False)
+    server.run(transport="stdio")
 ```
 
-Pass the functions themselves so the server can call them later. Leave the loader private. Check the input fields with `uv run fastmcp list docs.py --input-schema`. Start `uv run docs.py`. You may see an INFO line before the server waits for a client on standard input and output. Stop with Ctrl+C.
+Pass the functions themselves so the server can call them later. Leave the loader private. Check the input fields with `uv run fastmcp list docs.py --input-schema`.
+
+Run `uv run docs.py` and look for `mydocs` in the FastMCP startup banner. That name comes from `FastMCP(name="mydocs")`. FastMCP writes the banner to standard error (`stderr`), leaving standard output (`stdout`) for MCP messages. The server waits for a client to send a request on standard input. Stop it with Ctrl+C.
 
 ## 04 · Invoke both tools in Inspector
 
-Install Node.js and npm. Run `uv run fastmcp dev inspector docs.py`. Open the local Inspector link privately. Connect and select Protocol → Tools. Inspect `tools/list`. Run `search_docs` with `python/langchain/mcp`. Copy the address ending in `/index` without quotes. Run `read_doc` with that URL. Find each `tools/call` in the activity. Stop Inspector after testing.
+Install Node.js and npm. Run `uv run fastmcp dev inspector docs.py`. Open the local Inspector link privately. Connect and check the launch command on the Servers tab. FastMCP adds `--no-banner` when it starts the server through Inspector, so the startup banner you saw in the terminal is hidden for this run. You can keep the same `docs.py`.
+
+Select Protocol → Tools. Inspect `tools/list`. Run `search_docs` with `python/langchain/mcp`. Copy the address ending in `/index` without quotes. Run `read_doc` with that URL. Find each `tools/call` in the activity. Stop Inspector after testing.
 
 ## 05 · Connect Deep Agents Code
 
