@@ -71,11 +71,25 @@ grep 'from langchain.mcp import' page.txt
 
 The second command runs after you choose a page and the client exits. Inspect the saved Markdown if the import changes.
 
-## 07 · Let the model choose
+## 07A · Let the model choose
 
 Copy `.env.example` to `.env` if needed and set `OPENAI_API_KEY` privately. The complete agent lives in [04_agent.py](04_agent.py), following [03_client.py](03_client.py). The example uses `openai:gpt-6.3-astra` with `reasoning_effort="medium"`. The agent receives every tool returned by `adapter.list_tools()`. Use a model you have access to and adjust the reasoning option if necessary. Run `uv run 04_agent.py`. Compare **Available** (the tools discovered), **Requested** (the model’s choices and arguments), and **Returned** (the results and their status). Check the cited guide. The adapter displayed a beta warning in our recording.
 
 Optional tracing requires `LANGSMITH_API_KEY` and `LANGSMITH_TRACING=true`. Traces may include prompts, tool arguments and results. Use public examples.
+
+## 07B · Give one agent tools from two servers
+
+Run `uv run 05_agent_multi_client.py` from `hands_on` with the same environment as 07A. The [two-server example](05_agent_multi_client.py) starts both local servers over stdio.
+
+1. FastMCP’s [ClientGroup](https://github.com/PrefectHQ/fastmcp/blob/v4.2.0/fastmcp_slim/fastmcp/client/group.py#L48-L67) takes a dictionary of named clients. The `guide` client launches [docs.py](docs.py) and the `links` client launches [links.py](links.py). Each has its own session.
+2. LangChain’s [MCPAdapter](https://github.com/langchain-ai/langchain/blob/langchain==1.5.2/libs/langchain_v1/langchain/mcp/adapter.py#L189-L191) accepts the group as its `target`. Calling [adapter.list_tools()](https://github.com/langchain-ai/langchain/blob/langchain==1.5.2/libs/langchain_v1/langchain/mcp/adapter.py#L239-L241) gives the agent all three LangChain tools.
+3. Follow the URL in the trace. `guide_search_docs` finds the Python MCP overview. The agent passes that URL to `links_host`, which extracts the hostname locally. The agent can answer without calling `guide_read_doc`.
+
+| Input to host | Output |
+| --- | --- |
+| `https://docs.langchain.com/oss/python/langchain/mcp/index` | `docs.langchain.com` |
+
+With tracing enabled, open the run in LangSmith and compare the first tool’s output to the second tool’s input. The recorded run had three model calls and two tool calls. Your run may vary as the model and docs change.
 
 ## 08 · Run one HTTP service
 
