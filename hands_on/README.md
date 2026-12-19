@@ -91,9 +91,37 @@ Run `uv run 05_agent_multi_client.py` from `hands_on` with the same environment 
 
 With tracing enabled, open the run in LangSmith and compare the first tool’s output to the second tool’s input. The recorded run had three model calls and two tool calls. Your run may vary as the model and docs change.
 
-## 08 · Run one HTTP service
+## 08 · Mix HTTP and stdio
 
-In terminal one, run `uv run fastmcp run docs.py --transport http --port 8000`. In terminal two, run `uv run 05_http.py`. The HTTP and hosted examples reuse `ask_docs` from `04_agent.py`. Here the client receives `http://127.0.0.1:8000/mcp` in place of a file path. Leave terminal one running through lesson 09.
+Video 08 uses two consecutive examples. Keep [05_agent_multi_client.py](05_agent_multi_client.py) from 07B as your working reference. [06_mixed.py](06_mixed.py) is the finished two-server agent. [07_shared_clients.py](07_shared_clients.py) shows two clients sharing the docs server after the agent exits.
+
+Open two terminals in `hands_on`. Use the same model setup as 07A for the agent. The shared-client example runs without a model key.
+
+### Terminal 1 · Start the docs server once
+
+```sh
+uv run fastmcp run docs.py --transport http --host 127.0.0.1 --port 8000
+```
+
+Leave this process running. FastMCP imports the server from [docs.py](docs.py). The stdio entry point still works when you launch that file directly.
+
+### Terminal 2 · Run the mixed agent
+
+```sh
+uv run 06_mixed.py
+```
+
+Compare the two clients with 07B. The `guide` client now gets `http://127.0.0.1:8000/mcp` instead of a file path. The `links` client still starts [links.py](links.py) over stdio. One `ClientGroup` supplies both to the same `MCPAdapter`.
+
+Follow the URL from the result of `guide_search_docs` to the input of `links_host`. Look for the hostname `docs.langchain.com` in the answer. The exact messages may vary.
+
+### Terminal 2 · Share the running server
+
+```sh
+uv run 07_shared_clients.py
+```
+
+Two clients search concurrently for the MCP and tools pages. Check for two page URLs and new requests in terminal 1. Stop the server with Ctrl+C when you finish, or keep it running for lesson 09.
 
 ## 09 · Reuse the address in Claude Code
 
@@ -115,5 +143,12 @@ A teammate’s loopback address points to their own machine. Identify what runs 
 
 ## 11 · Use LangChain’s hosted service
 
-Inspect the tools at `https://docs.langchain.com/mcp` in MCP Inspector before running `uv run 06_managed.py`. The agent can call every tool the server exposes, including any tools that submit feedback. Compare the source used in your answer with the [Python guide](https://docs.langchain.com/oss/python/langchain/mcp/tools#use-mcp-tools-in-an-agent).
+Use `https://docs.langchain.com/mcp` as the remote server URL in your coding agent or MCP Inspector. Inspect the available tools before running them. You can use this hosted service with the local docs server stopped.
 
+To try the same endpoint from Python, open a working copy of [04_agent.py](04_agent.py). Change the last line to the following and run the copy with your model credentials.
+
+```python
+    asyncio.run(main=ask_docs(server_address="https://docs.langchain.com/mcp"))
+```
+
+The agent receives every tool the service exposes, including any tools that submit feedback. Compare its answer with the [Python guide](https://docs.langchain.com/oss/python/langchain/mcp/tools#use-mcp-tools-in-an-agent).
