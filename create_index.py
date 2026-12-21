@@ -16,7 +16,7 @@ if __name__ == "__main__":
     pc.create_index(
         name=index_name,
         vector_type="dense",
-        dimension=1536,  # OpenAIEmbeddings default (text-embedding-3-small)
+        dimension=1536,  # Matches gemini-embedding-001 output_dimensionality
         metric="cosine",
         spec=ServerlessSpec(cloud="aws", region="us-east-1"),
     )
