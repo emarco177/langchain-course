@@ -1,0 +1,4 @@
+langchain-google-genai
+langchain-tavily
+pydantic
+python-dotenv
