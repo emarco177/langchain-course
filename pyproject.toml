@@ -1,0 +1,30 @@
+
+[project]
+name = "langchain-course"
+version = "0.1.0"
+description = "Learning and implementing LangChain applications"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "langchain>=1.7.1",
+    "langchain-ollama>=1.2.0",
+    "langchain-openai>=1.8.11",
+    "python-dotenv>=1.2.5",
+]
+
+[dependency-groups]
+dev = [
+    "black>=26.12.0",
+    "isort>=9.0.2",
+    "ruff",
+]
+
+[tool.black]
+line-length = 88
+
+[tool.isort]
+profile = "black"
+line_length = 88
+
+[tool.ruff]
+line-length = 88
