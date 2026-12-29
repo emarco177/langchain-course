@@ -24,8 +24,8 @@ def main():
     summary_prompt_template = PromptTemplate(
         input_variables=["information"], template=summary_template
     )
-    llm = ChatOpenAI(model="gpt-6-luna")
-    #llm = ChatOllama(temperature=0, model="gemma3:270m")
+    #llm = ChatOpenAI(model="gpt-6-luna")
+    llm = ChatOllama(temperature=0, model="gemma3:270m")
     chain = summary_prompt_template| llm
     response = chain.invoke(input = {"information": information})
     print(response.content)
